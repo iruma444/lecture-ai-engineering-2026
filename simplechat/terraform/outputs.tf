@@ -43,6 +43,10 @@ output "user_pool_client_id" {
   value       = aws_cognito_user_pool_client.chatbot.id
 }
 
+output "chat_lambda_latest_version" {
+  value = aws_lambda_function.chat.version
+}
+
 output "website_bucket_name" {
   description = "画面ファイルを置く S3 バケット名"
   value       = aws_s3_bucket.website.bucket
