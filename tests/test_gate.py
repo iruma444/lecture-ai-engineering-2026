@@ -94,3 +94,22 @@ def test_regression_cases_are_well_formed():
         assert c["question"].strip()
         assert isinstance(c["expect_lecture"], int) and 1 <= c["expect_lecture"] <= 13
     json.dumps(cases, ensure_ascii=False)
+
+
+def test_cited_pages_retrieved_rule():
+    """出典のページ番号（単一・複数・範囲）が検索結果 retrieved に含まれるか検証する。"""
+    searched = ["search_materials"]
+    assert gate.check_answer("固定します（第2回・PDF p.52）", searched, [], 2, {(2, 52)})["cited_pages_retrieved"]
+    assert not gate.check_answer("固定します（第2回・PDF p.99）", searched, [], 2, {(2, 52)})["cited_pages_retrieved"]
+    assert gate.check_answer("（第2回・PDF p.51, p.52）", searched, [], 2, {(2, 51), (2, 52)})["cited_pages_retrieved"]
+    assert not gate.check_answer("（第2回・PDF p.51, p.52）", searched, [], 2, {(2, 52)})["cited_pages_retrieved"]
+    assert gate.check_answer("（第3回・PDF p.20-21）", searched, [], 3, {(3, 20), (3, 21)})["cited_pages_retrieved"]
+    assert not gate.check_answer("（第3回・PDF p.20-21）", searched, [], 3, {(3, 20)})["cited_pages_retrieved"]
+    assert gate.check_answer(
+        "第1回・PDF p.34 と 第2回・PDF p.52 を参照", searched, [], 1, {(1, 34), (2, 52)}
+    )["cited_pages_retrieved"]
+    assert not gate.check_answer(
+        "第1回・PDF p.34 と 第2回・PDF p.52 を参照", searched, [], 1, {(1, 34)}
+    )["cited_pages_retrieved"]
+    assert gate.check_answer("第2回・PDF p.52、5つの工程を説明", searched, [], 2, {(2, 52)})["cited_pages_retrieved"]
+    assert not gate.check_answer("元の重みは固定します。", searched, [], 2, {(2, 52)})["cited_pages_retrieved"]
